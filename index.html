@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poop Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Poop Tracker">
+<meta name="theme-color" content="#fffaf6">
+<script>
+(()=>{
+  const KEY='plop.theme',dark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  let choice='light';try{const c=localStorage.getItem(KEY);if(c==='dark'||c==='system')choice=c}catch(e){}
+  function apply(){
+    const on=choice==='dark'||(choice==='system'&&!!dark&&dark.matches),root=document.documentElement;
+    root.dataset.theme=on?'dark':'light';
+    document.querySelector('meta[name=theme-color]').content=on?'#17120f':'#fffaf6';
+  }
+  window.Theme={get:()=>choice,set(c){choice=c;try{localStorage.setItem(KEY,c)}catch(e){}apply()}};
+  if(dark&&dark.addEventListener)dark.addEventListener('change',apply);
+  apply();
+})();
+</script>
+<style>
+:root{--bg:#fffaf6;--ink:#181513;--soft:#8a817a;--line:#e8ded6;--fill:#9a6540;--font:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--card:#fff;--tint:#f9efe6;--crown:#f3e6da;--danger:#fde9e7;--amber:#fff1d6;--over:#fffaf6ee;--hero:#181513;--onhero:#fffaf6;color-scheme:light}
+:root[data-theme=dark]{--bg:#17120f;--ink:#f6efe9;--soft:#a89d94;--line:#3d332c;--card:#221b17;--tint:#37281d;--crown:#37281d;--danger:#4d231f;--amber:#46341a;--over:#17120fee;--hero:#2c211a;--onhero:#f6efe9;color-scheme:dark}
+:root[data-theme=dark] .dots i[style]{box-shadow:0 0 0 1px var(--soft)}
+.look{display:flex;margin-bottom:6px}.look button{min-width:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+input,select,textarea{font-family:var(--font)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+h1{font:800 34px var(--font);text-align:center;margin:4px 0 12px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;min-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px}
+.seg button{min-width:76px}
+#people{overflow-x:auto}#people button{flex:1 0 auto;max-width:160px}#people .add{flex:0 0 auto}
+.scroll{overflow-x:auto}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nav{display:flex;align-items:center;justify-content:space-between}
+.nav button{width:48px;height:48px;font-size:28px}
+.nav strong{font-size:18px;font-weight:500;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.stats div{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--soft)}
+.stats b{display:block;font-size:24px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center}
+.dow{font-size:12px;letter-spacing:1px;padding-bottom:6px}
+.day{position:relative;min-height:56px;font-size:11px;color:var(--soft)}
+.day svg{display:block;width:36px;height:34px;margin:0 auto}
+.poo{fill:var(--bg);stroke:var(--ink)}
+.l1 .poo{fill:url(#f1)}.l2 .poo{fill:url(#f2)}.l3 .poo{fill:url(#f3)}.l4 .poo{fill:var(--fill)}
+.face{stroke:var(--ink)}.eye{fill:var(--ink)}
+#defs stop+stop{stop-color:var(--bg)}
+.l2 .face,.l3 .face,.l4 .face{stroke:#fff}
+.l2 .eye,.l3 .eye,.l4 .eye{fill:#fff}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.levels button{min-height:68px;font-size:12px;border:1.5px solid transparent;border-radius:12px}
+.levels button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.levels svg{display:block;width:40px;height:38px;margin:0 auto}
+.day.today{color:var(--ink);font-weight:800;text-decoration:underline}
+.day:disabled{opacity:.28}
+.badge{position:absolute;top:-2px;right:0;background:var(--ink);color:var(--bg);border-radius:9px;min-width:18px;font-size:11px;font-weight:700;padding:1px 4px}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:8px 6px;min-height:112px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:13px}
+.dots{display:grid;grid-template-columns:repeat(7,9px);gap:2px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.x{background:none}.dots i.l1{background:#dcc3ae}.dots i.l2{background:#c8a084}.dots i.l3{background:#b17f5c}.dots i.l4{background:var(--fill)}
+.mini small{color:var(--soft)}
+.big{display:block;width:100%;min-height:52px;border-radius:99px;background:var(--fill);color:#fff;font-weight:600;font-size:17px;margin:18px 0 8px}
+.links{display:flex;justify-content:center;flex-wrap:wrap}
+.links button{min-height:44px;padding:0 12px;text-decoration:underline;font-size:14px}
+p.note{font-size:12px;color:var(--soft);text-align:center;margin-top:8px}
+dialog{border:0;border-radius:22px;padding:22px;width:min(320px,90vw);margin:auto;background:var(--bg);color:var(--ink);text-align:center}
+dialog input{width:100%;font-size:16px;padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0006}
+.step{display:flex;justify-content:center;align-items:center;gap:26px;margin:18px 0}
+.step button{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--ink);font-size:30px}
+.step button:disabled{opacity:.25}
+.step output{font-size:44px;font-weight:700;min-width:60px}
+.stats[hidden]{display:none}
+.recap{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;text-align:center}
+.recap th,.recap td{border-bottom:1px solid var(--line);padding:14px 4px;overflow-wrap:anywhere}
+.recap td{font-size:20px;font-weight:700}
+.recap th{font-size:14px;font-weight:600}
+.recap tr:not(:first-child) th{text-align:left;font-weight:400;color:var(--soft)}
+.board h2{font-size:16px;text-align:center;margin-bottom:8px}
+.board ol{list-style:none}
+.board li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+.board li b{flex:1}.board li span:first-child{font-size:24px}
+.board li.lead{border:2px solid var(--fill)}
+.board{margin-bottom:12px}
+.links button[hidden]{display:none}
+#views button{min-width:0}
+.onHome #people,.onHome .nav,.onHome #stats,.onHome #quick{display:none}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;background:var(--hero);color:var(--onhero);border-radius:24px;padding:22px 20px;margin-top:4px}
+.hero h2{font-size:28px;line-height:1.15;margin:4px 0 8px}.hero p{font-size:14px}.hero .date{opacity:.7;font-size:13px}
+.mascot svg{width:132px;height:121px;animation:bob 3s ease-in-out infinite}
+.mascot .poo{stroke:var(--onhero)}.mascot.l0 .poo{fill:var(--bg);stroke:var(--fill)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.mascot svg{animation:none}}
+.home h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:22px 4px 8px}
+.crown{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--crown);border-radius:20px;padding:16px;margin:18px 0 8px}
+.cup{font-size:30px}
+#homeBtn{min-height:44px;padding-right:16px;font-size:16px}
+.onHome #homeBtn,.onHome h1+.seg,.onHome #views{display:none}
+.onHome h1{margin-top:12px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.home h3+.chips{margin-top:0}
+.chip{min-width:0;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 8px}
+.chip[aria-pressed=true]{border-color:var(--fill);background:var(--tint)}
+.chip b{display:block;overflow-wrap:anywhere}.chip small{display:block;color:var(--soft);font-size:12px;margin-top:2px}
+.chip .face1 svg{margin:0 auto 4px}
+.chip .face1.l0 .poo{fill:var(--card)}
+.home .big{min-height:62px;font-size:19px;margin:18px 0 10px}
+.outline{width:100%;min-height:52px;border:1.5px solid var(--ink);border-radius:99px;font-weight:600;margin-bottom:10px}
+.face1 svg{display:block;width:48px;height:44px}
+.addRow{width:100%;min-height:48px;border:1.5px dashed var(--soft);border-radius:20px;color:var(--soft)}
+.cup{font-size:30px}
+.crown>span:nth-child(2){flex:1;min-width:0}
+.crown b{display:block;font-size:17px;overflow-wrap:anywhere}
+.crown small{display:block;color:var(--soft);font-size:13px;margin-bottom:2px}
+#login{display:none;max-width:340px;margin:0 auto;text-align:center}
+.onLogin #login{display:block}
+.onLogin #homeBtn,.onLogin #people,.onLogin #views,.onLogin .nav,.onLogin #stats,.onLogin #cal,.onLogin #quick,.onLogin .links,.onLogin #msg{display:none}
+.onLogin h1{margin-top:24px}
+#login .mascot svg{display:block;margin:0 auto 8px}#login .mascot .poo{stroke:var(--ink)}
+#login input{display:block;width:100%;font-size:16px;padding:14px;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+#login input[hidden]{display:none}
+.big:disabled,.outline:disabled{opacity:.45}
+.big[hidden]{display:none}
+.code{display:block;font:700 26px ui-monospace,monospace;letter-spacing:3px;margin:6px 0;user-select:all;-webkit-user-select:all}
+dialog h3{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:18px 0 6px}
+.row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);text-align:left}
+.row b{flex:1;min-width:0;overflow-wrap:anywhere}.row button{min-height:44px;padding:0 8px;text-decoration:underline;font-size:14px}
+.day.view{cursor:default}
+.request{width:100%;min-height:52px;border:2px solid var(--fill);background:var(--tint);border-radius:20px;font-weight:600;margin-top:14px}
+#sheet{max-height:92dvh;overflow-y:auto;padding:18px}
+#sheet .step{margin:10px 0}#sheet .step button{width:52px;height:52px}#sheet .step output{font-size:36px}
+.field{display:block;text-align:left;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:12px 0 4px}
+dialog select,dialog textarea{width:100%;font:16px var(--font);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+dialog textarea{resize:none}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.swatches button{min-height:58px;font-size:11px;border:1.5px solid transparent;border-radius:12px}
+.swatches button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.swatches i{display:block;width:28px;height:28px;border-radius:50%;margin:0 auto 2px;border:1.5px solid var(--ink)}
+.warn{font-size:13px;line-height:1.35;background:var(--danger);border-radius:10px;padding:10px;margin-top:8px;text-align:left}
+.memo{position:absolute;top:0;left:2px;width:8px;height:8px;border-radius:50%;background:#2f6fb0}
+#summary{margin:14px 0;line-height:1.7}
+#editor[hidden],#list[hidden],#dayNote[hidden],#addPoop[hidden],#noPoop[hidden],.warn[hidden]{display:none}
+.item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px}
+div.item{cursor:default}.item>span:nth-child(2){flex:1;min-width:0}.item b{display:block}.item small{display:block;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.item small:nth-of-type(2){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#addPoop{margin-top:14px}
+.nopoop{position:absolute;top:0;right:2px;font-size:11px;font-weight:700;color:var(--soft)}
+#remind[aria-pressed=true]{background:var(--tint);border-color:var(--fill)}#list #done{margin-top:4px}
+dialog input[type=time]{display:block;width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);-webkit-appearance:none;appearance:none}
+#game{display:none;text-align:center;position:relative}.onGame #game{display:block}
+#gSound{position:absolute;right:0;top:-44px;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:99px;font-size:14px;font-weight:600}
+#gSound[aria-pressed=false]{border-color:var(--line);color:var(--soft)}
+.onGame h1,.onGame #people,.onGame #views,.onGame .nav,.onGame #stats,.onGame #cal,.onGame #quick,.onGame .links{display:none}
+#game h2{font-size:28px;margin-bottom:6px}
+.hud{display:flex;justify-content:space-between;font-weight:700;padding:0 6px 6px}
+.stage{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pit{display:block;width:100%;height:420px;touch-action:none;border:2px solid var(--ink);border-radius:22px;background:var(--card)}
+.over{position:absolute;inset:2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:24px;background:var(--over);border-radius:20px}
+.over b{font-size:30px}.over[hidden]{display:none}
+#scores{margin-top:18px;text-align:left}
+#info{display:none;text-align:left}.onInfo #info{display:block}
+.onInfo h1,.onInfo #people,.onInfo #views,.onInfo .nav,.onInfo #stats,.onInfo #cal,.onInfo #quick,.onInfo .links{display:none}
+#info h2{font-size:28px;text-align:center;margin-bottom:6px}
+#info h3{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--soft);margin:22px 4px 8px}
+#info ul{padding-left:20px}#info li{margin:5px 0;line-height:1.35}#info p{line-height:1.35;margin-top:6px}
+.help{border-radius:16px;padding:14px;margin-bottom:10px;border:2px solid}
+.help h4{font-size:17px}.help.now{background:var(--danger);border-color:#a3312b}.help.soon{background:var(--amber);border-color:#b57611}.help.gp{background:var(--card);border-color:var(--line)}
+#info details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:6px;padding:0 14px}
+#info summary{min-height:48px;display:flex;align-items:center;gap:10px;font-weight:600;list-style:none;cursor:pointer}
+#info summary::-webkit-details-marker{display:none}
+#info summary::after{content:'+';margin-left:auto;font-size:20px;color:var(--soft)}#info [open] summary::after{content:'−'}
+#info summary i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink)}
+#info details>:last-child{margin-bottom:12px}
+#info .sources a{display:inline-block;padding:6px 0;color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"><linearGradient id="f1" x1="0" y1="1" x2="0" y2="0"><stop offset="0.28" stop-color="#9a6540"/><stop offset="0.28" stop-color="#fffaf6"/></linearGradient><linearGradient id="f2" x1="0" y1="1" x2="0" y2="0"><stop offset="0.5" stop-color="#9a6540"/><stop offset="0.5" stop-color="#fffaf6"/></linearGradient><linearGradient id="f3" x1="0" y1="1" x2="0" y2="0"><stop offset="0.72" stop-color="#9a6540"/><stop offset="0.72" stop-color="#fffaf6"/></linearGradient></defs></svg>
+<button id="homeBtn">‹ Home</button>
+<h1>Poop Tracker</h1>
+<form id="login" novalidate>
+  <div class="mascot l4" id="loginIcon"></div>
+  <h2 id="loginTitle">Log in</h2>
+  <input id="newName" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="nickname" hidden>
+  <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="username" autocapitalize="off" autocorrect="off">
+  <input id="password" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+  <button class="big" id="enter">Log in</button>
+  <button class="outline" type="button" id="swap">Create an account</button>
+  <p class="note" id="loginMsg" role="status"></p>
+</form>
+<section id="game">
+  <button id="gSound" type="button" aria-pressed="true">🔊 Sound on</button>
+  <h2>Plop Catch</h2>
+  <div class="hud"><span id="gScore"></span><span id="gLives" aria-label="Lives"></span><span id="gTime"></span></div>
+  <div class="stage">
+    <canvas id="pit" tabindex="0" aria-label="Game area. Drag, or use the left and right arrow keys, to move the toilet."></canvas>
+    <div class="over" id="gOver"><b id="gHead"></b><p id="gMsg"></p><button class="big" id="gStart"></button></div>
+  </div>
+  <section class="board" id="scores"></section>
+  <p class="note">Rounds are short on purpose. Finish up, then get up.</p>
+</section>
+<section id="info">
+<h2>Poop knowledge</h2>
+<p class="note">General UK NHS-based information, not a diagnosis. If you are worried, speak to a GP or pharmacist, or use NHS 111, even if your symptom is not listed.</p>
+<h3>Do I need help?</h3>
+<div class="help now"><h4>Call 999 or go to A&amp;E</h4><ul><li>Bleeding from your bottom that will not stop, or a lot of blood, such as large clots</li><li>Stomach ache that is sudden and severe</li><li>Stomach ache with black, sticky poo</li><li>Stomach ache and you cannot poo or fart at all</li><li>Vomiting blood, or vomit that is green or looks like ground coffee</li></ul><p>Do not drive yourself.</p></div>
+<div class="help soon"><h4>Urgent GP appointment or NHS 111</h4><ul><li>Black or dark red poo</li><li>Bloody diarrhoea, or blood in your poo with stomach ache</li><li>Yellow skin or yellow whites of the eyes</li><li>Stomach ache that suddenly gets much worse, or stomach ache while pregnant</li><li>Diarrhoea for more than 7 days, or vomiting for more than 2 days</li><li>You cannot keep fluids down, or still seem dehydrated after rehydration sachets</li></ul></div>
+<div class="help gp"><h4>See a GP</h4><ul><li>Any blood in your poo (sooner if it matches a box above)</li><li>A sudden change in how often you go, or what your poo is like</li><li>Poo softer, thinner or longer than normal for 3 weeks</li><li>Tummy pain or a lump, regular bloating, or severe pain around your bottom</li><li>Losing weight or feeling more tired for no clear reason</li><li>Constipation that keeps coming back, is not improving with treatment, or may be caused by a medicine (ask before stopping it)</li><li>A child with blood in their poo</li></ul></div>
+<p class="note">Taking blood thinners or aspirin and notice bleeding? Tell a GP.</p>
+<h3>The 7 types</h3>
+<p class="note">Based on the Bristol stool chart. One odd day is common; notice what lasts.</p>
+<details><summary>1 · Separate hard lumps</summary><p>A sign of constipation.</p></details>
+<details><summary>2 · Lumpy sausage</summary><p>A sign of constipation.</p></details>
+<details><summary>3 · Sausage with cracks</summary><p>In the ideal range.</p></details>
+<details><summary>4 · Smooth, soft sausage</summary><p>In the ideal range. Gold star.</p></details>
+<details><summary>5 · Soft blobs</summary><p>Soft but easy to pass. Some NHS charts count it as ideal, others as on the loose side.</p></details>
+<details><summary>6 · Mushy</summary><p>Loose. Usually counted as diarrhoea if it keeps happening.</p></details>
+<details><summary>7 · Watery</summary><p>Diarrhoea. Keep drinking fluids. It can also happen with constipation, when liquid leaks round a blockage.</p></details>
+
+<details><summary>Constipated? Things that may help</summary><p>It is likely constipation if you go fewer than 3 times a week, your poo is dry, hard or lumpy, or you are straining.</p><ul><li>Drink plenty of fluids and add fibre gradually</li><li>Go when you feel the urge</li><li>Rest your feet on a low stool</li><li>Take a daily walk</li><li>Ask a pharmacist if this is not enough</li></ul></details>
+
+<h3>What the colours can mean</h3>
+<details><summary><i style="background:#9a6540"></i>Brown</summary><p>Normal.</p></details>
+<details><summary><i style="background:linear-gradient(90deg,#5c3a21 50%,#c99a6b 50%)"></i>Dark or light brown</summary><p>Shade differences are usually down to what you eat. Very dark or very pale is different: see Black and Pale.</p></details>
+<details><summary><i style="background:#6f8f3a"></i>Green</summary><p>Often green vegetables or green food colouring. Antibiotics, a tummy bug or a problem absorbing bile can also cause it.</p><p>See a GP if it carries on or you feel unwell. Severe, constant tummy pain with a high fever needs urgent help.</p></details>
+<details><summary><i style="background:#e0b43a"></i>Yellow</summary><p>Can mean fat is not being absorbed, especially if greasy, smelly or hard to flush. Causes include bile acid diarrhoea, coeliac disease, a pancreas problem, an infection or the medicine orlistat.</p><p>See a GP if it keeps happening.</p></details>
+<details><summary><i style="background:#e6d9c3"></i>Pale or grey</summary><p>Can mean a problem with the liver, gallbladder or pancreas. Some diarrhoea medicines (bismuth) can also cause it.</p><p>See a GP as soon as you can. With yellow skin or eyes, ask for an urgent appointment or contact NHS 111.</p></details>
+<details><summary><i style="background:#a3312b"></i>Red</summary><p>Beetroot, tomatoes or red food colouring can look like blood. Blood can come from piles or a small tear, but also from bowel conditions, including cancer.</p><p>If food does not clearly explain it, contact a GP. Dark red: urgent GP or NHS 111. A lot of blood: 999.</p></details>
+<details><summary><i style="background:#2b2624"></i>Black</summary><p>Iron tablets, bismuth medicines, liquorice or blueberries can darken poo. It can also be bleeding higher up, such as in the stomach.</p><p>Ask for an urgent GP appointment or contact NHS 111. Black and sticky with stomach ache: 999.</p></details>
+
+<h3>Read more</h3>
+<p class="note">These links need internet. Checked November 2026.</p>
+<ul class="sources"><li><a href="https://www.nhs.uk/symptoms/bleeding-from-the-bottom-rectal-bleeding/" target="_blank" rel="noopener">NHS: bleeding from the bottom</a></li><li><a href="https://www.nhs.uk/symptoms/stomach-ache/" target="_blank" rel="noopener">NHS: stomach ache</a></li><li><a href="https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/" target="_blank" rel="noopener">NHS: diarrhoea and vomiting</a></li><li><a href="https://www.nhs.uk/conditions/constipation/" target="_blank" rel="noopener">NHS: constipation</a></li><li><a href="https://www.nhs.uk/conditions/bowel-cancer/symptoms/" target="_blank" rel="noopener">NHS: bowel cancer symptoms</a></li><li><a href="https://www.nhs.uk/conditions/pancreatic-cancer/symptoms/" target="_blank" rel="noopener">NHS: pancreatic cancer symptoms</a></li><li><a href="https://gutscharity.org.uk/poo-torial/" target="_blank" rel="noopener">Guts UK: Poo-torial (colours)</a></li><li><a href="https://www.hpft.nhs.uk/bowel-health/bristol-stool-chart/" target="_blank" rel="noopener">NHS trust: Bristol stool chart</a></li></ul>
+</section>
+<div class="seg" id="people"></div>
+<div class="seg" id="views"></div>
+<div class="nav"><button id="prev" aria-label="Previous">‹</button><strong id="title"></strong><button id="next" aria-label="Next">›</button></div>
+<div class="stats" id="stats"></div>
+<main id="cal"></main>
+<button class="big" id="quick">+ Log a poop today</button>
+<div class="links"><button id="friendsBtn">Friends</button><button id="infoBtn">Poop knowledge</button><button id="rename">Edit my name</button><button id="removeBtn">Remove friend</button><button id="export">Back up / share</button><button id="importBtn">Import backup</button><button id="logoutBtn">Log out</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="note" id="msg" role="status"></p>
+<dialog id="sheet">
+  <h2 id="dTitle"></h2>
+  <div id="list">
+  <div id="poops"></div>
+  <p class="note" id="dayNote" hidden></p>
+  <button class="outline" id="addPoop" type="button">+ Log a poop</button>
+  <button class="outline" id="noPoop" type="button">No poop</button>
+  <button class="big" id="done">Done</button>
+  </div>
+  <div id="editor">
+  <span class="field">How full</span><div class="levels" id="levels"></div>
+  <label class="field" for="when">Time</label><input type="time" id="when">
+  <label class="field" for="kind">Type</label><select id="kind"></select>
+  <span class="field">Colour</span><div class="swatches" id="colours"></div>
+  <p class="warn" id="warn" hidden></p>
+  <div class="links"><button id="learn" type="button">What do types and colours mean?</button></div>
+  <label class="field" for="note">Notes (only you can see these)</label><textarea id="note" rows="3" maxlength="200" placeholder="Anything worth remembering"></textarea>
+  <button class="big" id="savePoop">Save poop</button>
+  <div class="links"><button id="delPoop" type="button">Delete this poop</button></div>
+  </div>
+</dialog>
+<dialog id="friends">
+  <h2>Friends</h2>
+  <h3>Your friend code</h3><output class="code" id="myCode"></output>
+  <div class="links"><button id="copy">Copy my code</button></div>
+  <h3>Add a friend</h3>
+  <input id="friendCode" placeholder="Their friend code" aria-label="Their friend code" autocapitalize="characters" autocorrect="off" autocomplete="off" maxlength="20">
+  <button class="big" id="sendReq">Send request</button>
+  <p class="note" id="friendMsg" role="status"></p>
+  <div id="lists"></div>
+  <p class="note">Friends can see your name and calendar. They cannot change it.</p>
+  <div class="links"><button id="closeFriends">Close</button></div>
+</dialog>
+<dialog id="names">
+  <h2>Edit my name</h2>
+  <input id="nameBox" maxlength="16" placeholder="Name" aria-label="Name" autocomplete="off">
+  <button class="big" id="saveNames">Save</button>
+  <div class="links"><button id="skipNames">Cancel</button></div>
+</dialog>
+<dialog id="remove">
+  <h2 id="removeTitle"></h2>
+  <p class="note">You will no longer see each other’s calendars. Nobody’s logs are deleted.</p>
+  <button class="big" id="confirmRemove">Remove</button>
+  <div class="links"><button id="cancelRemove">Cancel</button></div>
+</dialog>
+<dialog id="logout">
+  <h2>Log out?</h2>
+  <p class="note" id="logoutNote"></p>
+  <button class="big" id="confirmLogout">Log out</button>
+  <div class="links"><button id="cancelLogout">Stay logged in</button></div>
+</dialog>
+<script src="config.js"></script>
+<script src="game.js"></script>
+<script>
+const SESSION='poop.session';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const LEVELS=['Empty','¼','½','¾','Full'];
+const $=id=>document.getElementById(id);
+const say=t=>$('msg').textContent=t;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const drop=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* ---------- setup check ---------- */
+function config(){
+  const c=window.CONFIG||{},url=String(c.url||'').trim(),k=String(c.key||'').trim();
+  if(!url||!k)return{error:'Not set up yet. Add your Supabase URL and publishable key to config.js.'};
+  let u;try{u=new URL(url)}catch(e){return{error:'The project URL in config.js is not valid.'}}
+  if(u.hostname!=='localhost'&&!(u.protocol==='https:'&&u.hostname.endsWith('.supabase.co')))return{error:'The URL in config.js should end in .supabase.co'};
+  let role='';try{role=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){}
+  if(k.startsWith('sb_secret_')||role==='service_role')return{error:'config.js holds a SECRET key. Remove it, replace it in Supabase, and use the publishable key.'};
+  return{url:u.origin,key:k};
+}
+const cfg=config();
+
+/* ---------- account data on this phone ---------- */
+/* Types follow the Bristol stool chart. Position in each list is the number that gets saved. */
+const TYPES=['Not set','Type 1 · Separate hard lumps','Type 2 · Lumpy sausage','Type 3 · Sausage with cracks','Type 4 · Smooth, soft sausage','Type 5 · Soft blobs','Type 6 · Mushy','Type 7 · Watery'];
+const COLOURS=[['Not set',''],['Brown','#9a6540'],['Dark brown','#5c3a21'],['Light brown','#c99a6b'],['Green','#6f8f3a'],['Yellow','#e0b43a'],['Pale','#e6d9c3'],['Red','#a3312b'],['Black','#2b2624']];
+const WARN={6:'Very pale poo is worth mentioning to a GP. If your skin or eyes look yellow, ask for an urgent GP appointment or contact NHS 111.',7:'Red can be blood. If it is dark red, ask for an urgent GP appointment or contact NHS 111.',8:'Black poo can be blood. Ask for an urgent GP appointment or contact NHS 111.'};
+const blank=()=>({reminders:'',pushKey:'',best:0,bestSent:0,scores:{},name:['Me',0],days:{},friends:[],incoming:[],outgoing:[],code:'',changes:0,sent:0});
+let session=null,data=blank(),broken=false,view='home',who=null,now=new Date(),year=now.getFullYear(),month=now.getMonth(),picked=null;
+const store=()=>'poop.v3.'+session.uid;
+function loadData(){
+  broken=false;data=blank();let raw=null;try{raw=localStorage.getItem(store())}catch(e){}
+  if(raw)try{Object.assign(data,JSON.parse(raw))}catch(e){broken=true;say('Saved data is unreadable, so nothing is being overwritten.')}
+}
+function save(){if(session&&!broken&&!write(store(),data))say('Could not save on this phone. Please back up now.')}
+const dirty=()=>data.changes>data.sent||data.best>data.bestSent;
+const whole=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max?x:0;
+const text=x=>typeof x==='string'&&x.length<=200?x:'';
+/* One poop is [how full 1-4, type, colour, minutes after midnight or -1, note]. */
+const clean=p=>Array.isArray(p)?[whole(p[0],4)||4,whole(p[1],7),whole(p[2],8),Number.isInteger(p[3])&&p[3]>=0&&p[3]<1440?p[3]:-1,text(p[4])]:null;
+/* Positions in the list, earliest first. Poops with no time come first. */
+const order=list=>list.map((p,i)=>i).sort((a,b)=>list[a][3]-list[b][3]||a-b);
+/* A day is [count and fill, time changed, type, colour, day note, poops]. The first four describe the latest poop. */
+/* A value of 100 (no poops) means the day is marked "no poop". */
+function summary(list,dayNote,changed,none){
+  if(!list.length)return[none?100:0,changed,0,0,dayNote,[]];
+  const last=list[order(list).pop()];
+  return[last[0]*100+list.length,changed,last[1],last[2],'',list];
+}
+/* Days saved before poops were separate are split up here. Their type, colour and note go on the last one. */
+function poopsIn(e){
+  if(!e)return[];
+  if(Array.isArray(e[5]))return e[5];
+  const n=e[0]%100,l=Math.floor(e[0]/100)||4;
+  return Array.from({length:n},(_,i)=>i<n-1?[l,0,0,-1,'']:[l,e[2]||0,e[3]||0,-1,e[4]||'']);
+}
+function mergeDays(inc){
+  if(!inc||typeof inc!=='object'||Array.isArray(inc))throw Error('bad');
+  let n=0;
+  for(const [k,e] of Object.entries(inc)){
+    if(!/^20\d\d-\d\d-\d\d$/.test(k)||!Array.isArray(e)||!Number.isFinite(e[1])||!(Number.isInteger(e[0])&&e[0]>=0&&e[0]<=499))continue;
+    const old=data.days[k];
+    if(!old||e[1]>old[1]||(e[1]===old[1]&&e[0]>old[0])){
+      const x=e.length>2?e:old||[];
+      data.days[k]=Array.isArray(e[5])?summary(e[5].map(clean).filter(Boolean).slice(0,99),text(e[4]),e[1],e[0]===100):[e[0],e[1],whole(x[2],7),whole(x[3],8),text(x[4])];n++;
+    }
+  }
+  return n;
+}
+
+/* ---------- talking to Supabase ---------- */
+async function call(path,body,token){
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),10000);
+  try{
+    const headers={apikey:cfg.key,'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;
+    const r=await fetch(cfg.url+path,{method:'POST',signal:stop.signal,headers,body:JSON.stringify(body||{})});
+    const text=await r.text();let j=null;try{j=JSON.parse(text)}catch(e){}
+    if(!r.ok){const x=Error((j&&(j.error_description||j.msg||j.message||j.error_code))||'Error '+r.status);x.status=r.status;throw x}
+    return j;
+  }finally{clearTimeout(timer)}
+}
+function keep(j){
+  if(!j||!j.access_token||!j.refresh_token||!j.user)throw Error('no session');
+  return{at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),uid:j.user.id};
+}
+let renewing=null;
+async function token(force){
+  if(!session)throw Error('signed out');
+  if(!force&&session.exp-Date.now()/1000>60)return session.at;
+  if(!renewing)renewing=(async()=>{
+    const stored=read(SESSION);if(stored&&stored.uid===session.uid&&stored.exp>session.exp){session=stored;return}
+    const uid=session.uid;
+    try{
+      const next=keep(await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.rt}));
+      if(session&&session.uid===uid){session=next;write(SESSION,session)}
+    }catch(e){
+      if([400,401,403].includes(e.status)&&session&&session.uid===uid)signedOut('Please log in again. Your logs are still on this phone.');
+      throw e;
+    }
+  })().finally(()=>renewing=null);
+  await renewing;
+  if(!session)throw Error('signed out');
+  return session.at;
+}
+async function rpc(fn,body){
+  try{return await call('/rest/v1/rpc/'+fn,body,await token())}
+  catch(e){if(e.status!==401||!session)throw e;return call('/rest/v1/rpc/'+fn,body,await token(true))}
+}
+async function syncOnce(){
+  if(!session||broken)return;
+  if(!navigator.onLine){say('Offline. Changes will sync later.');return}
+  const uid=session.uid,changes=data.changes;
+  try{
+    const got=await rpc('poop_state_sync',{p_name:data.name[0],p_name_t:data.name[1],p_days:data.days});
+    if(!session||session.uid!==uid)return;
+    mergeDays(got.days);
+    if(got.me.nameT>=data.name[1])data.name=[got.me.name,got.me.nameT];
+    Object.assign(data,{code:got.me.code,friends:got.friends,incoming:got.incoming,outgoing:got.outgoing});
+    if(got.v===4)data.sent=changes;
+    if(view==='game'||data.best>data.bestSent)await pushScore(uid);
+    if(!session||session.uid!==uid)return;
+    save();render();say(got.v===4?'Synced at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Some details are not saved online yet. Run the new supabase-setup.sql.');
+  }catch(e){if(session)say('Not synced. Your logs are safe on this phone.')}
+}
+let boardNote='';
+async function pushScore(uid){
+  const best=data.best;
+  try{
+    const s=await rpc('poop_game',{p_score:best});
+    if(!session||session.uid!==uid)return;
+    data.scores=s;data.best=Math.max(data.best,s[uid]||0);data.bestSent=Math.max(data.bestSent,best,s[uid]||0);boardNote='';
+  }catch(e){boardNote=e.status===404?'Run the new supabase-setup.sql to share scores.':'Scores not updated. They will try again.'}
+}
+let flight=null,again=false;
+function sync(){
+  if(flight){again=true;return flight}
+  flight=(async()=>{do{again=false;await syncOnce()}while(again)})().finally(()=>flight=null);
+  return flight;
+}
+
+/* ---------- people and days ---------- */
+const friend=p=>data.friends.find(f=>f.id===p);
+const people=()=>[session.uid,...data.friends.map(f=>f.id)];
+const cur=()=>friend(who)?who:session.uid;
+const mine=()=>cur()===session.uid;
+const name=p=>p===session.uid?data.name[0]:(friend(p)||{name:'?'}).name;
+const daysOf=p=>p===session.uid?data.days:(friend(p)||{days:{}}).days;
+const rawOf=(p,k)=>(daysOf(p)[k]||[0])[0];
+const get=k=>rawOf(cur(),k)%100;
+const level=k=>get(k)?Math.floor(rawOf(cur(),k)/100)||4:0;
+/* Only your own calendar can be changed. Each day is [value, time changed]; the newest change wins. */
+const dayOf=k=>data.days[k]||[0,0,0,0,''];
+const listOf=k=>poopsIn(data.days[k]).map(p=>p.slice());
+const dayNoteOf=k=>listOf(k).length?'':dayOf(k)[4]||'';
+const noneOn=(p,k)=>rawOf(p,k)===100;
+function toggleNone(k){put(k,[],dayNoteOf(k),!noneOn(session.uid,k))}
+function put(k,list,dayNote,none){
+  data.days[k]=summary(list,dayNote||'',Math.max(Date.now(),dayOf(k)[1]+1),none);data.changes++;save();render();sync();
+}
+const icon='<svg viewBox="0 0 48 44" aria-hidden="true"><path class="poo" stroke-width="2.4" stroke-linejoin="round" d="M25 3c8 2 10 8 7 11 6 0 9 6 5 10 7 1 10 6 8 10-1 5-5 7-10 7H13C7 41 3 39 3 34s3-9 8-10c-4-5-1-10 6-10-1-5 3-6 6-7 2-1 3-2 2-4z"/><circle class="eye" cx="18" cy="28" r="2"/><circle class="eye" cx="30" cy="28" r="2"/><path class="face" fill="none" stroke="#181513" stroke-width="2" stroke-linecap="round" d="M19 33q5 4 10 0"/></svg>';
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function btn(cls,text,go){const b=el('button',cls,text);b.type='button';b.onclick=go;return b}
+function seg(box,labels,active,pick){box.replaceChildren(...labels.map((t,i)=>{const b=btn('',t,()=>pick(i));b.setAttribute('aria-pressed',i===active);return b}))}
+const VIEWS=['home','month','year','recap'];
+const poo=(lv,cls)=>{const x=el('span',cls+' l'+lv);x.innerHTML=icon;return x};
+const extra=(p,k,i)=>(daysOf(p)[k]||[])[i]||0;
+const noted=(p,k)=>{const e=daysOf(p)[k];return!!e&&(!!e[4]||poopsIn(e).some(x=>x[4]))};
+const entry=(p,d)=>{const v=rawOf(p,key(d)),n=v%100;return{n,l:n?Math.floor(v/100)||4:0,c:extra(p,key(d),3)}};
+/* Colours one poop icon to match what was logged. */
+function paint(box,lv,c){
+  if(!lv||!c||!COLOURS[c])return box;
+  box.querySelector('.poo').style.fill=lv===4?COLOURS[c][1]:'url(#g'+c+'-'+lv+')';
+  if(lv>1&&[3,5,6].includes(c)){box.querySelector('.face').style.stroke='#181513';box.querySelectorAll('.eye').forEach(e=>e.style.fill='#181513')}
+  return box;
+}
+function streakOf(p){const d=new Date();if(!entry(p,d).n)d.setDate(d.getDate()-1);let n=0;while(entry(p,d).n){n++;d.setDate(d.getDate()-1)}return n}
+function goTo(v,p){const t=new Date();year=t.getFullYear();month=t.getMonth();if(p)who=p;view=v;render();window.scrollTo(0,0)}
+function logToday(){const k=key(new Date());goTo('month',session.uid);open(k);addPoop()}
+
+/* ---------- screens ---------- */
+function appearance(box){
+  const seg=el('div','seg look');seg.setAttribute('role','group');seg.setAttribute('aria-label','Appearance');
+  [['light','Original'],['dark','Dark'],['system','System']].forEach(([value,label])=>{const b=btn('',label,()=>{Theme.set(value);render()});b.dataset.look=value;b.setAttribute('aria-pressed',Theme.get()===value);seg.append(b)});
+  box.append(el('h3','','Appearance'),seg,el('p','note','System follows your iPhone’s light or dark setting. Saved on this phone only.'));
+}
+function home(){
+  const t=new Date(),h=t.getHours(),ids=people(),box=el('div','home'),me=entry(session.uid,t);
+  const hero=el('section','hero'),words=el('div');
+  words.append(el('p','date',t.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),
+    el('h2','',(h<5?'Up late':h<12?'Good morning':h<18?'Good afternoon':'Good evening')+', '+name(session.uid)+(h<5?'?':'')),
+    el('p','',me.n?'You’ve logged '+me.n+' today':noneOn(session.uid,key(t))?'Marked: no poop today':'Nothing logged yet today'));
+  hero.append(paint(poo(me.n?4:0,'mascot'),me.n?4:0,me.c),words);box.append(hero);
+  const asks=data.incoming.length;
+  if(asks)box.append(btn('request',asks+(asks===1?' friend request':' friend requests')+' ›',openFriends));
+  const log=btn('big','Log a poop today',logToday);log.id='homeLog';
+  const cal=btn('outline','Open my calendar',()=>goTo('month',session.uid));cal.id='openCal';
+  const play=btn('outline','🎮 Play Plop Catch',()=>{goTo('game');sync()});play.id='openGame';
+  const know=btn('outline','📖 Poop knowledge',()=>goTo('info'));know.id='openInfo';
+  box.append(log);
+  if(!me.n){const none=btn('outline',noneOn(session.uid,key(t))?'Undo “no poop today”':'No poop today',()=>toggleNone(key(new Date())));none.id='homeNone';box.append(none)}
+  const remind=btn('outline',data.reminders?'🔔 Reminders on':'🔕 Reminders off',toggleReminders);remind.id='remind';remind.setAttribute('aria-pressed',!!data.reminders);
+  box.append(cal,play,know,remind,el('p','note',remindNote||'Reminders: 10am, 6pm and 10pm UK time, until you log a poop or “no poop today”.'),el('h3','',data.friends.length?'You and your friends':'Friends'));
+  const grid=el('div','chips');
+  if(data.friends.length){
+    ids.forEach(p=>{
+      const e=entry(p,t),run=streakOf(p),c=btn('chip','',()=>goTo('month',p));
+      c.append(paint(poo(e.l,'face1'),e.l,e.c),el('b','',name(p)),el('small','',(e.n?e.n+' today':noneOn(p,key(t))?'No poop today':'Not yet today')+(run?' · 🔥 '+run:'')));grid.append(c);
+    });
+    box.append(grid);
+  }
+  const add=btn('addRow','+ Add a friend',openFriends);add.style.marginTop='10px';box.append(add);
+  const rows=ids.map(p=>{let n=0;for(let d=1;d<=t.getDate();d++)n+=entry(p,new Date(t.getFullYear(),t.getMonth(),d)).n;return{n,who:name(p)}}).sort((a,b)=>b.n-a.n);
+  const top=rows.filter(r=>r.n===rows[0].n),lead=btn('crown','',()=>goTo('recap')),info=el('span');
+  info.append(el('small','',MONTHS[t.getMonth()]+' leaderboard'),
+    el('b','',!rows[0].n?'No poops yet':ids.length===1?rows[0].n+(rows[0].n===1?' poop':' poops')+' so far':top.length>1?'Tie at '+rows[0].n:rows[0].who+' leads with '+rows[0].n));
+  lead.append(el('span','cup','🏆'),info,el('span','','›'));
+  box.append(lead);appearance(box);return box;
+}
+function monthRecap(p){
+  const days=new Date(year,month+1,0).getDate(),levels=[0,0,0,0,0];let total=0,logged=0,run=0,best=0;
+  for(let d=1;d<=days;d++){
+    const v=rawOf(p,key(new Date(year,month,d))),n=v%100;
+    if(!n){run=0;continue}
+    total+=n;logged++;best=Math.max(best,++run);poopsIn(daysOf(p)[key(new Date(year,month,d))]).forEach(x=>levels[x[0]]++);
+  }
+  const top=Math.max(...levels),common=top?LEVELS.filter((t,i)=>levels[i]===top).join(', '):'None yet';
+  return [total,logged,best+(best===1?' day':' days'),common];
+}
+function recapTable(){
+  const ids=people(),t=el('table','recap'),all=ids.map(monthRecap),head=t.insertRow();
+  t.style.minWidth=110+90*ids.length+'px';
+  head.append(el('td'),...ids.map(p=>el('th','',name(p))));
+  ['Total poops','Days logged','Longest streak','Most common level'].forEach((label,i)=>{
+    const r=t.insertRow();r.append(el('th','',label),...all.map(b=>el('td','',b[i])));
+  });
+  const wrap=el('div','scroll');wrap.append(t);return wrap;
+}
+function leaderboard(){
+  const box=el('section','board'),rows=people().map(p=>({n:monthRecap(p)[0],who:name(p)})).sort((a,b)=>b.n-a.n);
+  const current=key(new Date(year,month,1)).slice(0,7)===key(new Date()).slice(0,7);
+  box.append(el('h2','','Leaderboard'+(current?' so far':'')));
+  if(!rows[0].n){box.append(el('p','note','No poops logged for this month.'));return box}
+  const list=el('ol');
+  rows.forEach(r=>{
+    const rank=rows.findIndex(x=>x.n===r.n),li=el('li',rank?'':'lead');
+    li.append(el('span','',r.n&&rank<3?['🥇','🥈','🥉'][rank]:rank+1),el('b','',r.who),el('span','',r.n+(r.n===1?' poop':' poops')));list.append(li);
+  });
+  box.append(list);if(rows.length>1&&rows[1].n===rows[0].n)box.append(el('p','note','It’s a tie at the top.'));
+  return box;
+}
+function render(){
+  document.body.classList.toggle('onLogin',!session);
+  document.body.classList.toggle('onHome',!!session&&view==='home');
+  document.body.classList.toggle('onGame',!!session&&view==='game');
+  document.body.classList.toggle('onInfo',!!session&&view==='info');
+  if(!session||view!=='game')Game.stop();
+  if(!session)return;
+  if(view==='info')return;
+  if(view==='game'){
+    const mineBest=data.best;
+    Game.board($('scores'),people().map(p=>({who:name(p),me:p===session.uid,n:p===session.uid?mineBest:data.scores[p]||0})),boardNote);
+    return;
+  }
+  now=new Date();const today=key(now),ids=people(),p=cur();
+  seg($('people'),ids.map(name),ids.indexOf(p),i=>{who=ids[i];render()});
+  const add=btn('add','+ Friend',openFriends);$('people').append(add);
+  seg($('views'),['Month','Year','Recap'],VIEWS.indexOf(view)-1,i=>{view=VIEWS[i+1];render()});
+  $('stats').hidden=view==='recap';
+  $('title').textContent=view==='year'?year:MONTHS[month]+' '+year;
+  const prefix=view!=='year'?key(new Date(year,month,1)).slice(0,8):year+'-';
+  const hits=Object.entries(daysOf(p)).filter(([k,e])=>k.startsWith(prefix)&&e[0]%100>0);
+  $('stats').replaceChildren(...[[hits.reduce((s,[,e])=>s+e[0]%100,0),view==='month'?'this month':'this year'],[hits.length,'days logged'],[streakOf(p),'day streak']].map(([n,t])=>{const d=el('div','',t);d.prepend(el('b','',n));return d}));
+  const cal=$('cal');
+  if(view==='home'){
+    cal.replaceChildren(home());
+  }else if(view==='month'){
+    const g=el('div','grid');
+    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>g.append(el('span','dow',d)));
+    const lead=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+    for(let i=0;i<lead;i++)g.append(el('span'));
+    for(let d=1;d<=days;d++){
+      const k=key(new Date(year,month,d)),n=get(k),none=noneOn(p,k),b=btn('day l'+level(k)+(k===today?' today':'')+(mine()||n||none?'':' view'),'',mine()||n||none?()=>open(k):null);
+      b.innerHTML=icon;paint(b,level(k),extra(p,k,3));b.append(el('span','',d));if(n>1)b.append(el('span','badge',n));if(none)b.append(el('span','nopoop','✕'));
+      if(mine()&&noted(p,k))b.append(el('i','memo'));
+      b.disabled=k>today;b.dataset.date=k;b.setAttribute('aria-label',d+' '+MONTHS[month]+', '+(none?'marked no poop':n+' logged')+', '+LEVELS[level(k)]+' level'+(mine()&&noted(p,k)?', has a note':''));
+      g.append(b);
+    }
+    cal.replaceChildren(g);
+  }else if(view==='recap'){
+    cal.replaceChildren(leaderboard(),recapTable());
+  }else{
+    const g=el('div','months');
+    MONTHS.forEach((label,m)=>{
+      const card=btn('mini','',()=>{month=m;view='month';render()}),dots=el('div','dots');let total=0;
+      const lead=(new Date(year,m,1).getDay()+6)%7,days=new Date(year,m+1,0).getDate();
+      for(let i=0;i<lead;i++)dots.append(el('i','x'));
+      for(let d=1;d<=days;d++){const k=key(new Date(year,m,d)),dot=el('i','l'+level(k)),c=extra(p,k,3);total+=get(k);if(level(k)&&c){dot.style.background=COLOURS[c][1];dot.style.opacity=[0,.45,.65,.8,1][level(k)]}dots.append(dot)}
+      card.append(el('span','',label.slice(0,3)),dots,el('small','',total+' 💩'));g.append(card);
+    });
+    cal.replaceChildren(g);
+  }
+  $('removeBtn').hidden=mine()||view==='home';
+  $('quick').hidden=!mine();
+  if(!mine()&&view!=='home'&&view!=='recap')cal.append(el('p','note','Viewing '+name(p)+'’s calendar. Only they can change it.'));
+  if(picked)sheet();
+  if($('friends').open)friendLists();
+}
+const clock=m=>m<0?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function sheet(){
+  const me=pickedWho===session.uid,list=poopsIn(daysOf(pickedWho)[picked]),sorted=order(list);
+  if(editing!==null&&(!me||!list[editing]))editing=null;
+  const on=editing!==null,[y,m,d]=picked.split('-').map(Number);
+  $('list').hidden=on;$('editor').hidden=!on;
+  $('dTitle').textContent=on?'Poop '+(sorted.indexOf(editing)+1)+' · '+d+' '+MONTHS[m-1].slice(0,3):d+' '+MONTHS[m-1]+' '+y;
+  if(!on){
+    $('poops').replaceChildren(...sorted.map((i,n)=>{
+      const [lv,kind,colour,time,memo]=list[i],row=me?btn('item','',()=>{editing=i;fill();render()}):el('div','item'),words=el('span');
+      words.append(el('b','','Poop '+(n+1)+(time<0?'':' · '+clock(time))),
+        el('small','',[kind?TYPES[kind]:'Type not set',colour?COLOURS[colour][0]:'Colour not set',LEVELS[lv]].join(' · ')));
+      if(me&&memo)words.append(el('small','','📝 '+memo));
+      row.append(paint(poo(lv,'face1'),lv,colour),words);if(me)row.append(el('span','','›'));return row;
+    }));
+    const none=noneOn(pickedWho,picked);
+    if(!list.length)$('poops').append(el('p','note',none?'Marked: no poop this day.':'No poops logged on this day.'));
+    $('noPoop').hidden=!me||!!list.length;$('noPoop').textContent=none?'Undo “no poop”':picked===key(new Date())?'No poop today':'No poop that day';
+    const dn=me?dayNoteOf(picked):'';$('dayNote').hidden=!dn;$('dayNote').textContent=dn?'Day note: '+dn:'';
+    $('addPoop').hidden=!me||list.length>=99;$('addPoop').textContent=list.length?'+ Log another poop':'+ Log a poop';
+    return;
+  }
+  const [lv,kind,colour,time]=list[editing];
+  $('levels').replaceChildren(...LEVELS.slice(1).map((t,i)=>{const l=i+1,b=btn('l'+l,'',()=>change(0,l));b.innerHTML=icon;paint(b,l,colour);b.append(t);b.setAttribute('aria-pressed',l===lv);return b}));
+  $('when').value=clock(time);$('kind').value=kind;
+  $('colours').replaceChildren(...COLOURS.slice(1).map(([label,hex],i)=>{const c=i+1,b=btn('','',()=>change(2,c===colour?0:c)),dot=el('i');dot.style.background=hex;b.append(dot,label);b.setAttribute('aria-pressed',c===colour);return b}));
+  $('warn').hidden=!WARN[colour];$('warn').textContent=WARN[colour]||'';
+}
+let pickedWho=null,editing=null,noteWas='';
+/* Puts the chosen poop's note in the box. Only done on opening, so a sync cannot wipe what is being typed. */
+function fill(){noteWas=listOf(picked)[editing][4]||'';$('note').value=noteWas;$('delPoop').textContent='Delete this poop';$('sheet').scrollTop=0}
+function change(part,value){
+  const list=listOf(picked);if(!list[editing])return;
+  list[editing][part]=value;put(picked,list);
+}
+function addPoop(){
+  const list=listOf(picked),t=new Date();if(list.length>=99)return;
+  list.push([4,0,0,picked===key(t)?t.getHours()*60+t.getMinutes():-1,dayNoteOf(picked)]);
+  editing=list.length-1;put(picked,list);fill();
+}
+function open(k){
+  pickedWho=cur();picked=k;editing=null;render();$('sheet').showModal();
+}
+/* Saves the note only if it was actually typed in, so an untouched box never overwrites a newer note. */
+function saveNote(){
+  if(!session||!picked||editing===null||pickedWho!==session.uid)return;
+  const t=$('note').value.trim();if(t===noteWas)return;
+  noteWas=t;change(4,t);
+}
+$('note').onchange=saveNote;
+$('kind').replaceChildren(...TYPES.map((t,i)=>{const o=el('option','',t);o.value=i;return o}));
+$('kind').onchange=()=>change(1,Number($('kind').value));
+$('when').onchange=()=>{const [h,m]=$('when').value.split(':').map(Number);change(3,Number.isInteger(m)?h*60+m:-1)};
+COLOURS.forEach(([,hex],c)=>{if(c)[.28,.5,.72].forEach((at,i)=>{
+  const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'linearGradient');
+  Object.entries({id:'g'+c+'-'+(i+1),x1:0,y1:1,x2:0,y2:0}).forEach(([a,v])=>g.setAttribute(a,v));
+  [hex,'#fffaf6'].forEach(col=>{const s=document.createElementNS(ns,'stop');s.setAttribute('offset',at);s.setAttribute('stop-color',col);g.append(s)});
+  $('defs').append(g);
+})});
+$('addPoop').onclick=()=>{addPoop();render()};
+$('noPoop').onclick=()=>toggleNone(picked);
+$('savePoop').onclick=()=>{saveNote();editing=null;render();$('sheet').scrollTop=0};
+$('delPoop').onclick=()=>{
+  if($('delPoop').textContent!=='Tap again to delete'){$('delPoop').textContent='Tap again to delete';return}
+  const list=listOf(picked);list.splice(editing,1);editing=null;put(picked,list);
+};
+$('done').onclick=()=>$('sheet').close();
+$('sheet').onclose=()=>{saveNote();picked=null;editing=null};
+function move(s){if(view==='year')year+=s;else{const d=new Date(year,month+s,1);year=d.getFullYear();month=d.getMonth()}render()}
+$('homeBtn').onclick=()=>goTo('home');
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('quick').onclick=logToday;
+
+/* ---------- friends ---------- */
+const friendSay=t=>$('friendMsg').textContent=t;
+function friendLists(){
+  $('myCode').textContent=data.code||'—';
+  const out=[];
+  const list=(title,rows,actions)=>{if(!rows.length)return;out.push(el('h3','',title));rows.forEach(r=>{const row=el('div','row');row.append(el('b','',r.name),...actions.map(([t,go])=>btn('',t,()=>go(r))));out.push(row)})};
+  list('Requests for you',data.incoming,[['Accept',r=>act('poop_respond',{p_id:r.id,p_accept:true},'You are now friends.')],['Decline',r=>act('poop_respond',{p_id:r.id,p_accept:false},'Request declined.')]]);
+  list('Your friends',data.friends,[['Remove',r=>askRemove(r.id)]]);
+  list('Waiting for them',data.outgoing,[['Cancel',r=>act('poop_remove_friend',{p_id:r.id},'Request cancelled.')]]);
+  $('lists').replaceChildren(...out);
+}
+async function act(fn,body,done){
+  if(!navigator.onLine)return friendSay('You need the internet for this.');
+  friendSay('One moment…');
+  try{
+    if(!data.code)await sync();
+    const result=await rpc(fn,body);await sync();
+    friendSay(typeof done==='function'?done(result):done);
+  }catch(e){
+    const m=String(e.message);
+    friendSay(m.includes('unknown code')?'No one has that code. Check it and try again.':m.includes('own code')?'That is your own code.':m.includes('too many')?'Too many unanswered requests. Cancel some first.':'That did not work. Check your connection and try again.');
+  }
+}
+function openFriends(){friendSay('');$('friendCode').value='';friendLists();$('friends').showModal();sync()}
+$('friendsBtn').onclick=openFriends;
+$('infoBtn').onclick=()=>goTo('info');
+$('learn').onclick=()=>{saveNote();editing=null;$('sheet').close();goTo('info')};
+$('closeFriends').onclick=()=>$('friends').close();
+$('sendReq').onclick=()=>{const c=$('friendCode').value.trim();if(!c)return $('friendCode').focus();act('poop_add_friend',{p_code:c},r=>{$('friendCode').value='';return r==='friends'?'You are now friends.':'Request sent. They need to accept it.'})};
+$('copy').onclick=async()=>{if(!data.code)return friendSay('Connect to the internet to get your code.');try{await navigator.clipboard.writeText(data.code);friendSay('Copied.')}catch(e){friendSay('Press and hold the code to copy it.')}};
+let leaving=null;
+function askRemove(p){leaving=p;$('removeTitle').textContent='Remove '+name(p)+'?';$('remove').showModal()}
+$('removeBtn').onclick=()=>askRemove(cur());
+$('cancelRemove').onclick=()=>$('remove').close();
+$('confirmRemove').onclick=async()=>{
+  $('remove').close();
+  if(!navigator.onLine){say('You need the internet to remove a friend.');return friendSay('You need the internet for this.')}
+  await act('poop_remove_friend',{p_id:leaving},'Friend removed.');say($('friendMsg').textContent);
+};
+
+/* ---------- name and backups ---------- */
+$('rename').onclick=()=>{$('nameBox').value=data.name[0];$('names').showModal()};
+$('saveNames').onclick=()=>{
+  const n=$('nameBox').value.trim().slice(0,16);if(!n)return $('nameBox').focus();
+  data.name=[n,Math.max(Date.now(),data.name[1]+1)];data.changes++;save();$('names').close();render();sync();
+};
+$('skipNames').onclick=()=>$('names').close();
+$('export').onclick=async()=>{
+  const fn='poop-backup-'+key(new Date())+'.json',file=new File([JSON.stringify({days:data.days})],fn,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=el('a');a.href=URL.createObjectURL(file);a.download=fn;a.click();
+};
+$('importBtn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const n=mergeDays(JSON.parse(await f.text()).days);broken=false;if(n)data.changes++;save();render();say('Backup merged: '+n+(n===1?' day':' days')+' updated.');sync()}catch(x){say('That file is not a backup from this version.')}e.target.value=''};
+
+/* ---------- reminders ---------- */
+let remindNote='',worker=null;
+const canPush=()=>!!(worker&&worker.pushManager&&window.Notification);
+const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+function remindSay(t){remindNote=t;render()}
+/* Fetched ahead of time, because an iPhone wants the permission question asked straight from the tap. */
+async function pushSetup(){
+  if(!session||!navigator.onLine)return;
+  const uid=session.uid;
+  try{
+    const k=await rpc('poop_push_key',{});if(!session||session.uid!==uid)return;data.pushKey=k||'';
+    if(data.reminders&&canPush()){
+      const sub=await worker.pushManager.getSubscription();
+      if(sub&&Notification.permission==='granted'){data.reminders=sub.endpoint;await rpc('poop_push_save',{p_endpoint:sub.endpoint})}
+      else data.reminders='';
+    }
+    save();if(view==='home')render();
+  }catch(e){}
+}
+async function dropPush(){
+  try{const sub=worker&&await worker.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+}
+async function toggleReminders(){
+  if(data.reminders){
+    const endpoint=data.reminders;
+    if(!navigator.onLine)return remindSay('You need the internet to turn reminders off.');
+    try{await rpc('poop_push_remove',{p_endpoint:endpoint})}catch(e){return remindSay('Could not turn them off. Try again.')}
+    await dropPush();data.reminders='';save();return remindSay('Reminders are off on this phone.');
+  }
+  if(!canPush())return remindSay('On iPhone (iOS 16.4 or later), add this app to your Home Screen and open it from there.');
+  if(!data.pushKey){pushSetup();return remindSay('Reminders are not ready. Check your internet and that the reminder setup is done, then tap again.')}
+  let sub;
+  try{sub=await worker.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(data.pushKey)})}
+  catch(e){await dropPush();return remindSay(Notification.permission==='denied'?'Notifications are blocked. Allow them for Poop Tracker in iPhone Settings.':'That did not work. Tap to try again.')}
+  try{if(!data.code)await sync();await rpc('poop_push_save',{p_endpoint:sub.endpoint})}
+  catch(e){await dropPush();return remindSay('Could not save this. Check your internet and the database setup.')}
+  data.reminders=sub.endpoint;save();remindSay('Reminders are on for this phone.');
+}
+
+/* ---------- log in and out ---------- */
+let creating=false;
+const loginSay=t=>$('loginMsg').textContent=t;
+function loginMode(c){
+  creating=c;$('newName').hidden=!c;$('loginTitle').textContent=c?'Create account':'Log in';
+  $('enter').textContent=c?'Create account':'Log in';$('swap').textContent=c?'I already have an account':'Create an account';
+  $('password').autocomplete=c?'new-password':'current-password';$('password').placeholder=c?'Password (8 or more characters)':'Password';
+  loginSay(cfg.error||(c?'Keep this password safe. This app cannot reset it.':''));
+}
+$('swap').onclick=()=>loginMode(!creating);
+function start(){loadData();who=session.uid;view='home';remindNote='';render();sync().then(pushSetup)}
+function signedOut(message){
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  dropPush();remindNote='';
+  session=null;data=blank();who=null;picked=null;editing=null;drop(SESSION);$('cal').replaceChildren();$('people').replaceChildren();$('lists').replaceChildren();$('myCode').textContent='';say('');
+  $('password').value='';loginMode(false);if(message)loginSay(message);render();
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault();if(cfg.error)return loginSay(cfg.error);
+  const email=$('email').value.trim(),password=$('password').value,n=$('newName').value.trim().slice(0,16);
+  if(creating&&!n)return loginSay('Type your name.');
+  if(!/^\S+@\S+\.\S+$/.test(email))return loginSay('Type a valid email address.');
+  if(!password||(creating&&password.length<8))return loginSay(creating?'Use at least 8 characters for the password.':'Type your password.');
+  if(!navigator.onLine)return loginSay('You need the internet to log in.');
+  $('enter').disabled=true;loginSay('One moment…');
+  try{
+    const j=await call(creating?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
+    if(creating&&!j.access_token){loginMode(false);loginSay('Supabase wants this email confirmed. Turn off “Confirm email” in Supabase (see the setup steps).')}
+    else{
+      session=keep(j);if(!write(SESSION,session)){session=null;throw Error('storage')}
+      loadData();if(creating){data.name=[n,Date.now()];data.changes++;save()}
+      $('password').value='';$('newName').value='';loginSay('');start();
+    }
+  }catch(x){
+    const m=String(x.message).toLowerCase();
+    loginSay(m.includes('invalid login')||m.includes('invalid_credentials')?'Wrong email or password.':m.includes('already')?'That email already has an account. Log in instead.':m.includes('not confirmed')||m.includes('not_confirmed')?'This email is not confirmed. See the “Confirm email” setup step.':m.includes('storage')?'This phone will not let the app save. Turn off Private Browsing.':x.status===429?'Too many tries. Wait a few minutes.':x.status?x.message:'Could not connect. Check your signal and whether Supabase has paused the project.');
+  }
+  $('enter').disabled=false;
+};
+$('logoutBtn').onclick=async()=>{
+  $('logoutNote').textContent='Checking everything is saved…';$('confirmLogout').disabled=true;$('logout').showModal();
+  await sync();if(!session)return;
+  $('logoutNote').textContent=dirty()?'Warning: some changes are NOT saved online yet. Logging out will erase them from this phone.':'Your calendar is saved online. It will be removed from this phone until you log in again.';
+  $('confirmLogout').disabled=false;
+};
+$('cancelLogout').onclick=()=>$('logout').close();
+$('confirmLogout').onclick=()=>{
+  const at=session.at,endpoint=data.reminders;drop(store());signedOut('You are logged out.');$('email').value='';
+  const forget=endpoint?call('/rest/v1/rpc/poop_push_remove',{p_endpoint:endpoint},at).catch(()=>{}):Promise.resolve();
+  forget.then(()=>call('/auth/v1/logout?scope=local',{},at)).catch(()=>{});
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveNote();Game.pause()}else{render();sync()}});
+window.addEventListener('online',sync);
+setInterval(()=>{if(!document.hidden)sync()},30000);
+$('loginIcon').innerHTML=icon;
+Game.setup({best:()=>data.best,finish:score=>{
+  if(!session)return false;
+  const record=score>data.best;if(record){data.best=score;save()}
+  render();sync();return record;
+}});
+loginMode(false);
+const saved=read(SESSION);
+if(!cfg.error&&saved&&saved.uid&&saved.rt){session=saved;start()}else render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{if(session)say('Offline mode could not start. Open the app from its https web address.')});navigator.serviceWorker.ready.then(r=>{worker=r;pushSetup()}).catch(()=>{})}
+</script>
+</body>
+</html>
